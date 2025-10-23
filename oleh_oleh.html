@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  </head>
+<body>
+  <header>
+    <div class="logo">🎬 MovieNow</div>
+    <nav>
+      <ul>
+        <li><a href="#">Beranda</a></li>
+        <li><a href="#formPemesanan">Pesan Tiket</a></li>
+        <link rel="stylesheet" href="style2.css">
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Film Sedang Tayang</h1>
+    <div class="film-grid">
+      <div class="film-card">
+        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/3/32/Superman_%282025_film%29_poster.jpg/250px-Superman_%282025_film%29_poster.jpg" alt="Poster Film 1" />
+        <h2>Superman</h2>
+        <button onclick="bukaPopup('Superman')">Pesan Tiket</button>
+      </div>
+
+      <div class="film-card">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPaUGJwHNnDgxxrB763PvzFO8dVpAXEk9Dvg&s" alt="Poster Film 2" />
+        <h2>Fantastic Four: First Steps</h2>
+        <button onclick="bukaPopup('Fantastic Four: First Steps')">Pesan Tiket</button>
+      </div>
+
+      <div class="film-card">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSafalx_eWYqtyL60gkiDE61XXeEmyeuRBf8g&s" alt="Poster Film 3" />
+        <h2>Mission Impossible: The Final Reckoning</h2>
+        <button onclick="bukaPopup('Mission Impossible: The Final Reckoning')">Pesan Tiket</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Popup Pesan Tiket -->
+  <div class="popup" id="popupTiket">
+    <div class="popup-content">
+      <span class="close-btn" onclick="tutupPopup()">&times;</span>
+      <h3 id="judulFilm"></h3>
+      <label for="jam">Pilih Jam Tayang:</label>
+      <select id="jam">
+        <option>10:00</option>
+        <option>13:00</option>
+        <option>16:00</option>
+        <option>19:00</option>
+      </select>
+
+      <label for="jumlah">Jumlah Tiket:</label>
+      <input type="number" id="jumlah" min="1" max="10" value="1">
+
+      <button onclick="bukaPopupKursi()">Pilih Kursi</button>
+    </div>
+  </div>
+
+  <!-- Popup Pilih Kursi -->
+  <div class="popup" id="popupKursi">
+    <div class="popup-content">
+      <span class="close-btn" onclick="tutupPopupKursi()">&times;</span>
+      <h3>Pilih Kursi Anda</h3>
+      <div class="seat-container" id="seatContainer"></div>
+      <button onclick="konfirmasiPesanan()">Konfirmasi Pesanan</button>
+    </div>
+  </div>
+
+  <!-- FORM PEMESANAN -->
+  <section id="formPemesanan">
+    <h2>Form Pemesanan Tiket</h2>
+    <form id="formTiket" onsubmit="return validasiForm()">
+      <label for="nama">Nama:</label>
+      <input type="text" id="nama" />
+      <div class="error" id="errorNama"></div>
+
+      <label for="email">Email:</label>
+      <input type="email" id="email" />
+      <div class="error" id="errorEmail"></div>
+
+      <label for="film">Pilih Film:</label>
+      <select id="film">
+        <option value="">-- Pilih Film --</option>
+        <option value="Superman">Superman</option>
+        <option value="Fantastic Four: First Steps">Fantastic Four: First Steps</option>
+        <option value="Mission Impossible: The Final Reckoning">Mission Impossible: The Final Reckoning</option>
+      </select>
+      <div class="error" id="errorFilm"></div>
+
+      <label for="jumlahForm">Jumlah Tiket:</label>
+      <input type="number" id="jumlahForm" min="1" max="10" value="1" oninput="hitungTotal()" />
+      <div class="error" id="errorJumlah"></div>
+
+      <div id="preview">Total harga: Rp 0</div>
+
+      <button type="submit">Pesan</button>
+    </form>
+  </section>
+
+  <script>
+    /* === POPUP FILM DAN KURSI === */
+    let selectedFilm = "";
+    let selectedSeats = [];
+
+    function bukaPopup(judul) {
+      selectedFilm = judul;
+      document.getElementById("popupTiket").style.display = "flex";
+      document.getElementById("judulFilm").textContent = "Pesan Tiket: " + judul;
+    }
+
+    function tutupPopup() {
+      document.getElementById("popupTiket").style.display = "none";
+    }
+
+    function bukaPopupKursi() {
+      tutupPopup();
+      const seatContainer = document.getElementById("seatContainer");
+      seatContainer.innerHTML = "";
+      selectedSeats = [];
+      const jumlah = parseInt(document.getElementById("jumlah").value);
+
+      for (let i = 1; i <= 30; i++) {
+        const seat = document.createElement("div");
+        seat.classList.add("seat");
+        seat.textContent = i;
+        if (Math.random() < 0.2) seat.classList.add("occupied");
+        seat.onclick = () => pilihKursi(seat, jumlah);
+        seatContainer.appendChild(seat);
+      }
+      document.getElementById("popupKursi").style.display = "flex";
+    }
+
+    function tutupPopupKursi() {
+      document.getElementById("popupKursi").style.display = "none";
+    }
+
+    function pilihKursi(seat, maxSeat) {
+      if (seat.classList.contains("occupied")) return;
+      if (seat.classList.contains("selected")) {
+        seat.classList.remove("selected");
+        selectedSeats = selectedSeats.filter(s => s !== seat.textContent);
+      } else {
+        if (selectedSeats.length < maxSeat) {
+          seat.classList.add("selected");
+          selectedSeats.push(seat.textContent);
+        } else {
+          alert(`Maksimal ${maxSeat} kursi!`);
+        }
+      }
+    }
+
+    function konfirmasiPesanan() {
+      const jam = document.getElementById("jam").value;
+      const jumlah = document.getElementById("jumlah").value;
+      if (selectedSeats.length === 0) {
+        alert("Pilih setidaknya satu kursi!");
+        return;
+      }
+      alert(`✅ Berhasil memesan ${jumlah} tiket untuk "${selectedFilm}" pada jam ${jam}.\nKursi: ${selectedSeats.join(", ")}`);
+      tutupPopupKursi();
+    }
+
+    /* === FORM VALIDASI PEMESANAN === */
+    const HARGA_TIKET = 50000;
+
+    function hitungTotal() {
+      const jumlah = parseInt(document.getElementById("jumlahForm").value);
+      const total = isNaN(jumlah) ? 0 : jumlah * HARGA_TIKET;
+      document.getElementById("preview").textContent = "Total harga: Rp " + total.toLocaleString();
+    }
+
+    function validasiForm() {
+      const nama = document.getElementById("nama").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const film = document.getElementById("film").value;
+      const jumlah = document.getElementById("jumlahForm").value;
+
+      document.getElementById("errorNama").textContent = "";
+      document.getElementById("errorEmail").textContent = "";
+      document.getElementById("errorFilm").textContent = "";
+      document.getElementById("errorJumlah").textContent = "";
+
+      let valid = true;
+      if (nama === "") {
+        document.getElementById("errorNama").textContent = "Nama tidak boleh kosong.";
+        valid = false;
+      }
+
+      const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+      if (!emailRegex.test(email)) {
+        document.getElementById("errorEmail").textContent = "Format email tidak valid.";
+        valid = false;
+      }
+
+      if (film === "") {
+        document.getElementById("errorFilm").textContent = "Pilih salah satu film.";
+        valid = false;
+      }
+
+      if (jumlah < 1 || jumlah > 10) {
+        document.getElementById("errorJumlah").textContent = "Jumlah tiket harus 1 - 10.";
+        valid = false;
+      }
+
+      if (valid) {
+        const total = jumlah * HARGA_TIKET;
+        alert(`✅ Pemesanan berhasil!\nNama: ${nama}\nEmail: ${email}\nFilm: ${film}\nJumlah: ${jumlah}\nTotal Bayar: Rp ${total.toLocaleString()}`);
+      }
+
+      return false;
+    }
+  </script>
+</body>
+</html>
